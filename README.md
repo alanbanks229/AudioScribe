@@ -2,6 +2,8 @@
 
 > Real-time speaker diarization and transcription for macOS
 
+**🚀 [Quick Start Guide](QUICKSTART.md)** - Get up and running in 30 minutes
+
 AudioScribe captures system audio, transcribes speech locally using whisper.cpp, and identifies different speakers—all without cloud APIs. Everything runs on your Mac, keeping your audio data completely private.
 
 ## Features
@@ -19,7 +21,7 @@ Before installing AudioScribe, ensure you have the following:
 
 | Requirement | Minimum Version | How to Check | How to Install |
 |-------------|----------------|--------------|----------------|
-| **macOS** | 13.0+ (15.0+ recommended) | `sw_vers` | N/A |
+| **macOS** | 15.0 or later | `sw_vers` | N/A |
 | **Python** | 3.11+ | `python3 --version` | [python.org](https://www.python.org/downloads/) |
 | **Xcode Command Line Tools** | Latest | `xcode-select -p` | `xcode-select --install` |
 | **Git** | Any recent version | `git --version` | Included with Xcode CLI Tools |
@@ -33,7 +35,16 @@ Before installing AudioScribe, ensure you have the following:
 
 ### Required Permissions
 
-AudioScribe needs permission to capture system audio. macOS will prompt you to grant **Microphone** access to your terminal application (Terminal.app, iTerm2, etc.) when you first run the application.
+AudioScribe needs **BOTH** macOS permissions to function properly:
+
+1. **Screen Recording Permission** - Required for audio loopback capture
+2. **Microphone Permission** - Required for audio input
+
+macOS will prompt you when you first run AudioScribe. You can also grant these manually:
+- **System Settings** → **Privacy & Security** → **Screen Recording** → Enable Terminal
+- **System Settings** → **Privacy & Security** → **Microphone** → Enable Terminal
+
+**Important:** Restart your terminal after granting permissions.
 
 ## Installation
 
@@ -45,7 +56,7 @@ If you already have `audiotee` and `whisper-cli` binaries built elsewhere on you
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/yourusername/AudioScribe.git
+   git clone https://github.com/alanbanks229/AudioScribe.git
    cd AudioScribe
    ```
 
@@ -115,7 +126,7 @@ xcode-select -p      # Should show /Applications/Xcode.app/Contents/Developer
 #### Step 2: Clone AudioScribe Repository (1 minute)
 
 ```bash
-git clone https://github.com/yourusername/AudioScribe.git
+git clone https://github.com/alanbanks229/AudioScribe.git
 cd AudioScribe
 ```
 
@@ -304,9 +315,9 @@ Options:
   --help         Show this message and exit.
 
 Commands:
-  probe-audiotee    Test audio capture
-  transcribe-live   Test transcription
-  run-pipeline      Run full pipeline
+  test-audio-capture    Test audio capture (AudioTee component)
+  test-transcription    Test transcription (whisper.cpp engine)
+  test-pipeline         Test full pipeline (complete system)
 ```
 
 **Test configuration loading:**
@@ -448,12 +459,16 @@ The GUI provides a visual timeline of transcribed audio with speaker identificat
 
 4. **Grant audio permissions (first time only):**
 
-   When you first run AudioScribe, macOS will display a permission dialog. You need to grant **Microphone** access to your terminal application.
+   AudioScribe requires **BOTH** permissions:
+   - **Screen Recording Permission** (for audio loopback)
+   - **Microphone Permission** (for audio input)
 
-   If you accidentally clicked "Don't Allow", manually grant permission:
+   To grant permissions:
+   - Open **System Settings** → **Privacy & Security** → **Screen Recording**
+   - Enable checkbox for your terminal application (Terminal, iTerm2, etc.)
    - Open **System Settings** → **Privacy & Security** → **Microphone**
-   - Enable the checkbox next to your terminal application (Terminal, iTerm2, etc.)
-   - Restart AudioScribe
+   - Enable checkbox for your terminal application
+   - **Restart your terminal** after granting both permissions
 
 5. **Using the GUI:**
    - Click **Start Recording** to begin capturing and transcribing audio
@@ -472,7 +487,7 @@ Test that AudioTee can capture system audio:
 
 ```bash
 source venv/bin/activate
-audioscribe-cli --config config/audioscribe.toml probe-audiotee --duration 10
+audioscribe-cli --config config/audioscribe.toml test-audio-capture --duration 10
 ```
 
 **Expected output:**
@@ -497,7 +512,7 @@ audioscribe-cli --config config/audioscribe.toml probe-audiotee --duration 10
 Test transcription of system audio for 30 seconds:
 
 ```bash
-audioscribe-cli --config config/audioscribe.toml transcribe-live --duration 30
+audioscribe-cli --config config/audioscribe.toml test-transcription --duration 30
 ```
 
 **Expected output (streaming JSON):**
@@ -515,7 +530,7 @@ Each line is a JSON object representing a single transcribed segment.
 Run the complete pipeline with audio capture, transcription, and diarization:
 
 ```bash
-audioscribe-cli --config config/audioscribe.toml run-pipeline --duration 60
+audioscribe-cli --config config/audioscribe.toml test-pipeline --duration 60
 ```
 
 This will:
@@ -627,7 +642,7 @@ pip show audioscribe
 
 **Verify permission was granted:**
 ```bash
-audioscribe-cli --config config/audioscribe.toml probe-audiotee --duration 5
+audioscribe-cli --config config/audioscribe.toml test-audio-capture --duration 5
 ```
 
 If you see audio samples captured, permission was granted successfully.
@@ -686,7 +701,7 @@ If you see audio samples captured, permission was granted successfully.
 4. **Check for Core Audio errors in logs:**
    ```bash
    # Run with verbose output
-   audioscribe-cli --config config/audioscribe.toml probe-audiotee --duration 5 2>&1
+   audioscribe-cli --config config/audioscribe.toml test-audio-capture --duration 5 2>&1
    ```
 
 ### MLX Not Working or Not Found
@@ -995,9 +1010,14 @@ AudioScribe/
 │   ├── test_config.py       # Config loading tests
 │   └── test_diarization.py  # Diarization logic tests
 ├── docs/                     # Additional documentation
+│   ├── installation.md      # Detailed installation guide
+│   ├── configuration.md     # Configuration reference
 │   ├── architecture.md      # System design details
+│   ├── troubleshooting.md   # Troubleshooting guide
 │   ├── portability.md       # Moving to another Mac
 │   └── development.md       # Development setup
+├── QUICKSTART.md            # Quick start guide
+├── CONTRIBUTING.md          # Contribution guidelines
 ├── pyproject.toml           # Package metadata and dependencies
 ├── README.md                # This file
 ├── LICENSE                  # MIT License
@@ -1197,6 +1217,17 @@ Depending on model size and hardware, transcription may lag 2-5 seconds behind l
 
 **Workaround:** Use smaller models, enable Core ML, or accept the latency.
 
+## Documentation
+
+- **[Quick Start](QUICKSTART.md)** - Get started in 30 minutes ⚡
+- **[Installation Guide](docs/installation.md)** - Detailed setup instructions
+- **[Configuration Reference](docs/configuration.md)** - All configuration options
+- **[Architecture Guide](docs/architecture.md)** - System design and components
+- **[Troubleshooting](docs/troubleshooting.md)** - Common issues and solutions
+- **[Portability](docs/portability.md)** - Moving AudioScribe to another Mac
+- **[Development](docs/development.md)** - Contributing and development setup
+- **[Contributing](CONTRIBUTING.md)** - How to contribute to the project
+
 ## Contributing
 
 Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
@@ -1225,9 +1256,9 @@ AudioScribe stands on the shoulders of giants:
 
 ## Support
 
-**Issues:** Report bugs or request features at [GitHub Issues](https://github.com/yourusername/AudioScribe/issues)
+**Issues:** Report bugs or request features at [GitHub Issues](https://github.com/alanbanks229/AudioScribe/issues)
 
-**Discussions:** Ask questions at [GitHub Discussions](https://github.com/yourusername/AudioScribe/discussions)
+**Discussions:** Ask questions at [GitHub Discussions](https://github.com/alanbanks229/AudioScribe/discussions)
 
 **Documentation:** Additional docs in the `docs/` directory
 

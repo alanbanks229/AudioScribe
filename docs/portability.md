@@ -84,7 +84,7 @@ cd AudioScribe
 **Steps:**
 ```bash
 # On new Mac
-git clone https://github.com/yourusername/AudioScribe.git
+git clone https://github.com/alanbanks229/AudioScribe.git
 cd AudioScribe
 ./scripts/setup_dependencies.sh  # Build everything
 ./scripts/download_models.sh     # Download models
@@ -149,11 +149,11 @@ If you need to manually update paths:
 
 ```toml
 [audio]
-audiotee_bin = "/Users/yourusername/Documents/AudioScribe/external/audiotee/.build/arm64-apple-macosx/release/audiotee"
+audiotee_bin = "/Users/yourname/Documents/AudioScribe/external/audiotee/.build/arm64-apple-macosx/release/audiotee"
 
 [stt]
-whisper_bin = "/Users/yourusername/Documents/AudioScribe/external/whisper.cpp/build/bin/whisper-cli"
-model_path = "/Users/yourusername/Documents/AudioScribe/external/whisper.cpp/models/ggml-small.en.bin"
+whisper_bin = "/Users/yourname/Documents/AudioScribe/external/whisper.cpp/build/bin/whisper-cli"
+model_path = "/Users/yourname/Documents/AudioScribe/external/whisper.cpp/models/ggml-small.en.bin"
 ```
 
 ## Different Installation Locations
@@ -215,11 +215,17 @@ The setup script automatically detects architecture and builds appropriately.
 
 ## Permissions on New Mac
 
-After transfer, grant Screen Recording permission:
+After transfer, grant **BOTH** required permissions:
 
-1. Open System Settings → Privacy & Security → Screen Recording
-2. Enable Terminal (or your app launcher)
-3. Restart Terminal
+1. **Screen Recording Permission:**
+   - Open **System Settings** → **Privacy & Security** → **Screen Recording**
+   - Enable checkbox for Terminal (or your app launcher)
+
+2. **Microphone Permission:**
+   - Open **System Settings** → **Privacy & Security** → **Microphone**
+   - Enable checkbox for Terminal (or your app launcher)
+
+3. **Restart Terminal** after granting both permissions
 4. Test: `python scripts/test_audio.py`
 
 ## Checklist for Successful Transfer
@@ -258,10 +264,10 @@ Or manually edit `config/audioscribe.toml`
 
 **Error:** `This Python version is not supported`
 
-**Solution:** Use Python 3.10+
+**Solution:** Use Python 3.11+
 ```bash
 python3 --version
-# If < 3.10, install newer Python first
+# If < 3.11, install newer Python first
 ```
 
 ### Virtual environment issues
@@ -306,7 +312,7 @@ git commit -m "Update configuration"
 git push
 
 # Clone on new Mac
-git clone https://github.com/yourusername/AudioScribe.git
+git clone https://github.com/alanbanks229/AudioScribe.git
 cd AudioScribe
 ./scripts/setup_dependencies.sh
 ./scripts/download_models.sh

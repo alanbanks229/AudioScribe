@@ -14,7 +14,7 @@ This guide provides detailed instructions for setting up AudioScribe on macOS.
 If you want to get started quickly:
 
 ```bash
-git clone https://github.com/yourusername/AudioScribe.git
+git clone https://github.com/alanbanks229/AudioScribe.git
 cd AudioScribe
 ./scripts/setup_dependencies.sh
 ./scripts/download_models.sh
@@ -49,7 +49,7 @@ python3 --version
 
 ```bash
 cd ~/Documents
-git clone https://github.com/yourusername/AudioScribe.git
+git clone https://github.com/alanbanks229/AudioScribe.git
 cd AudioScribe
 ```
 
@@ -142,7 +142,7 @@ If all checks pass, AudioScribe is ready to use!
 Tests AudioTee audio capture:
 
 ```bash
-audioscribe-cli --config config/audioscribe.toml probe-audiotee --duration 10
+audioscribe-cli --config config/audioscribe.toml test-audio-capture --duration 10
 ```
 
 **Expected output:**
@@ -159,7 +159,7 @@ audioscribe-cli --config config/audioscribe.toml probe-audiotee --duration 10
 Tests whisper.cpp transcription:
 
 ```bash
-audioscribe-cli --config config/audioscribe.toml transcribe-live --duration 30
+audioscribe-cli --config config/audioscribe.toml test-transcription --duration 30
 ```
 
 **Expected output:**
@@ -173,7 +173,7 @@ audioscribe-cli --config config/audioscribe.toml transcribe-live --duration 30
 Tests complete diarization pipeline:
 
 ```bash
-audioscribe-cli --config config/audioscribe.toml run-pipeline --duration 30
+audioscribe-cli --config config/audioscribe.toml test-pipeline --duration 30
 ```
 
 **Expected output:**
@@ -235,16 +235,27 @@ model_path = "/full/path/to/external/whisper.cpp/models/ggml-small.en.bin"
 
 ## Permissions
 
+AudioScribe requires **BOTH** macOS permissions to function properly:
+
 ### Screen Recording Permission
 
-AudioTee requires Screen Recording permission to capture system audio.
+Required for audio loopback capture.
 
 **Grant permission:**
-1. Open System Settings → Privacy & Security → Screen Recording
-2. Enable your Terminal app (or the app running AudioScribe)
-3. Restart the terminal after granting permission
+1. Open **System Settings** → **Privacy & Security** → **Screen Recording**
+2. Enable checkbox for your Terminal app (Terminal, iTerm2, etc.)
+3. Restart terminal after granting permission
 
-**Test permission:**
+### Microphone Permission
+
+Required for audio input.
+
+**Grant permission:**
+1. Open **System Settings** → **Privacy & Security** → **Microphone**
+2. Enable checkbox for your Terminal app (Terminal, iTerm2, etc.)
+3. Restart terminal after granting permission
+
+**Test permissions:**
 ```bash
 python scripts/test_audio.py
 ```

@@ -2,9 +2,9 @@
 """AudioScribe CLI - Command-line interface for real-time transcription and speaker diarization.
 
 This module provides the main CLI entry point for AudioScribe, offering commands to:
-- Test audio capture (probe-audiotee)
-- Test live transcription (transcribe-live)
-- Run the full diarization pipeline (run-pipeline)
+- Test audio capture (test-audio-capture)
+- Test transcription (test-transcription)
+- Test full pipeline (test-pipeline)
 """
 
 from __future__ import annotations
@@ -48,19 +48,33 @@ def apply_overrides(cfg: PipelineConfig, args: argparse.Namespace) -> None:
         cfg.stt.use_tinydiarize = True
 
 
-def run_probe(args: argparse.Namespace) -> int:
+def run_test_audio_capture(args: argparse.Namespace) -> int:
+    """Test audio capture via AudioTee component."""
     from audioscribe.pipeline import MacOSPipeline
+
+    logging.info("Testing AudioTee audio capture component...")
+    logging.info("This validates system audio capture is working correctly")
 
     cfg = load_pipeline_config(args.config)
     apply_overrides(cfg, args)
     pipeline = MacOSPipeline(cfg)
+
     stats = pipeline.probe_audio(args.duration)
+
+    logging.info("Audio capture test completed successfully")
+    logging.info(f"Captured {stats['samples']} samples over {stats['elapsed_sec']}s")
+
     print(json.dumps(stats, ensure_ascii=False, indent=2))
     return 0
 
 
-def run_transcribe(args: argparse.Namespace) -> int:
+def run_test_transcription(args: argparse.Namespace) -> int:
+    """Test audio capture and transcription via whisper.cpp."""
     from audioscribe.pipeline import MacOSPipeline
+
+    logging.info("Testing whisper.cpp transcription engine...")
+    logging.info("This validates both audio capture and speech-to-text are working")
+    logging.info("Expected output: JSON transcript segments with timestamps")
 
     cfg = load_pipeline_config(args.config)
     apply_overrides(cfg, args)
@@ -88,24 +102,41 @@ def run_transcribe(args: argparse.Namespace) -> int:
             emitted += 1
 
         if emitted == 0:
-            logging.warning("No transcript segments emitted")
+            logging.warning("No transcript segments emitted - ensure audio is playing")
+        else:
+            logging.info(f"Transcription test completed - emitted {emitted} segments")
     finally:
         pipeline.stop()
 
     return 0
 
 
-def run_pipeline(args: argparse.Namespace) -> int:
+def run_test_pipeline(args: argparse.Namespace) -> int:
+    """Test full pipeline: audio capture → transcription → diarization."""
     from audioscribe.pipeline import MacOSPipeline
+
+    logging.info("Testing full pipeline (AudioTee → whisper.cpp → diarization)...")
+    logging.info("This validates the complete end-to-end system")
+    logging.info("Expected output: JSON events with speaker IDs and timestamps")
 
     cfg = load_pipeline_config(args.config)
     apply_overrides(cfg, args)
     pipeline = MacOSPipeline(cfg)
 
+    emitted_count = 0
+
     def emit(event):
+        nonlocal emitted_count
         print(json.dumps(event.to_dict(), ensure_ascii=False), flush=True)
+        emitted_count += 1
 
     pipeline.run_for(duration_sec=args.duration, callback=emit)
+
+    if emitted_count == 0:
+        logging.warning("No diarization events emitted - ensure audio with speech is playing")
+    else:
+        logging.info(f"Pipeline test completed - emitted {emitted_count} events")
+
     return 0
 
 
@@ -126,23 +157,61 @@ def build_parser() -> argparse.ArgumentParser:
 
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    p_probe = subparsers.add_parser("probe-audiotee", help="Checkpoint A: validate system-audio ingest")
-    p_probe.add_argument("--duration", type=float, default=10.0)
-    p_probe.set_defaults(func=run_probe)
+    p_audio_capture = subparsers.add_parser(
+        "test-audio-capture",
+        help="Test audio capture (AudioTee component)",
+        description="""
+Tests that AudioTee can successfully capture system audio.
 
-    p_transcribe = subparsers.add_parser(
-        "transcribe-live",
-        help="Checkpoint B: live local STT events from system audio",
+This validates:
+- macOS permissions (Screen Recording + Microphone)
+- AudioTee binary is accessible and working
+- System audio devices are configured correctly
+
+Expected output: JSON with audio capture statistics
+        """,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    p_transcribe.add_argument("--duration", type=float, default=30.0)
-    p_transcribe.set_defaults(func=run_transcribe)
+    p_audio_capture.add_argument("--duration", type=float, default=10.0, help="Test duration in seconds")
+    p_audio_capture.set_defaults(func=run_test_audio_capture)
+
+    p_transcription = subparsers.add_parser(
+        "test-transcription",
+        help="Test transcription (whisper.cpp engine)",
+        description="""
+Tests that whisper.cpp can successfully transcribe system audio.
+
+This validates:
+- Audio capture is working
+- whisper.cpp binary is accessible
+- Model file is valid and loaded correctly
+- Transcription pipeline produces output
+
+Expected output: JSON transcript segments with timestamps
+        """,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    p_transcription.add_argument("--duration", type=float, default=30.0, help="Test duration in seconds")
+    p_transcription.set_defaults(func=run_test_transcription)
 
     p_pipeline = subparsers.add_parser(
-        "run-pipeline",
-        help="Checkpoint C/D: end-to-end diarization JSON events",
+        "test-pipeline",
+        help="Test full pipeline (capture + transcription + diarization)",
+        description="""
+Tests the complete end-to-end pipeline.
+
+This validates:
+- Audio capture (AudioTee)
+- Transcription (whisper.cpp)
+- Speaker diarization
+- Complete system integration
+
+Expected output: JSON events with speaker IDs and timestamps
+        """,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    p_pipeline.add_argument("--duration", type=float, default=30.0)
-    p_pipeline.set_defaults(func=run_pipeline)
+    p_pipeline.add_argument("--duration", type=float, default=30.0, help="Test duration in seconds")
+    p_pipeline.set_defaults(func=run_test_pipeline)
 
     return parser
 
@@ -151,7 +220,7 @@ def main(argv: list[str] | None = None) -> int:
     """Main entry point for AudioScribe CLI.
 
     Parses command-line arguments and dispatches to the appropriate subcommand
-    (probe-audiotee, transcribe-live, or run-pipeline).
+    (test-audio-capture, test-transcription, or test-pipeline).
 
     Args:
         argv: Command-line arguments. If None, uses sys.argv.

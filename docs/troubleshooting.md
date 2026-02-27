@@ -2,6 +2,80 @@
 
 This guide helps resolve common issues with AudioScribe.
 
+## Quick Diagnostic Flow
+
+**Start here:**
+1. Can't run `audioscribe-cli --help` → [Virtual Environment Issues](#virtual-environment-issues)
+2. CLI works but no audio captured → [No Audio Captured](#no-audio-captured-silent)
+3. Audio captured but no transcription → [No Transcription Output](#no-transcription-output)
+4. Transcription works but wrong results → [Transcription Errors/Garbled](#transcription-errorsgarbled)
+5. Other issues → Search this page or [open an issue](https://github.com/alanbanks229/AudioScribe/issues)
+
+## Common First-Run Issues
+
+### Command Not Found: audioscribe-cli
+
+**Cause:** Virtual environment not activated
+
+**Fix:**
+```bash
+cd /path/to/AudioScribe
+source venv/bin/activate
+```
+
+**Verify:**
+```bash
+which audioscribe-cli
+# Should show: /path/to/AudioScribe/venv/bin/audioscribe-cli
+```
+
+### No Audio Captured (0 samples)
+
+**Cause:** Missing required macOS permissions
+
+**Fix:** Grant BOTH permissions:
+1. **System Settings** → **Privacy & Security** → **Screen Recording** → Enable Terminal
+2. **System Settings** → **Privacy & Security** → **Microphone** → Enable Terminal
+3. **Restart terminal** after granting both permissions
+4. Play some audio and test again
+
+### Config File Not Found
+
+**Cause:** config/audioscribe.toml doesn't exist
+
+**Fix:**
+```bash
+cp config/audioscribe.example.toml config/audioscribe.toml
+# Edit with your actual paths
+nano config/audioscribe.toml
+```
+
+### Binary Not Found
+
+**Cause:** Incorrect paths in config or binaries not built
+
+**Fix:**
+```bash
+# Verify binaries exist
+ls -la external/audiotee/.build/arm64-apple-macosx/release/audiotee
+ls -la external/whisper.cpp/build/bin/whisper-cli
+
+# If missing, rebuild
+./scripts/setup_dependencies.sh
+```
+
+### Model File Not Found
+
+**Cause:** Whisper model not downloaded
+
+**Fix:**
+```bash
+./scripts/download_models.sh
+# Or manually:
+cd external/whisper.cpp
+bash ./models/download-ggml-model.sh small.en
+```
+
 ## Quick Diagnostics
 
 Run these commands to quickly identify problems:
@@ -39,12 +113,12 @@ Wait for installation to complete, then retry setup.
 
 **Symptom:**
 ```
-Python 3.8 or 3.9 is not supported
+Python version too old
 Syntax errors in code
 ```
 
 **Solution:**
-Install Python 3.10+:
+Install Python 3.11+:
 ```bash
 # Via Homebrew
 brew install python@3.11
@@ -112,12 +186,13 @@ All chunks show rms=0.0000
 Timeline shows no activity
 ```
 
-**Solution 1: Grant Screen Recording Permission**
-1. Open System Settings → Privacy & Security → Screen Recording
-2. Find Terminal (or your app launcher)
-3. Enable the checkbox
-4. **Restart Terminal** (important!)
-5. Test again: `python scripts/test_audio.py`
+**Solution 1: Grant Required Permissions**
+
+AudioScribe requires **BOTH** permissions:
+1. **System Settings** → **Privacy & Security** → **Screen Recording** → Enable Terminal
+2. **System Settings** → **Privacy & Security** → **Microphone** → Enable Terminal
+3. **Restart Terminal** (important!)
+4. Test again: `python scripts/test_audio.py`
 
 **Solution 2: Audio Not Playing**
 - Ensure audio is actually playing during capture
@@ -138,7 +213,10 @@ AudioTee: Permission denied
 ```
 
 **Solution:**
-Grant Screen Recording permission (see above).
+Grant **BOTH** Screen Recording and Microphone permissions:
+1. **System Settings** → **Privacy & Security** → **Screen Recording** → Enable Terminal
+2. **System Settings** → **Privacy & Security** → **Microphone** → Enable Terminal
+3. Restart terminal after granting permissions
 
 ### AudioTee Crashes
 
@@ -406,7 +484,7 @@ Pipeline may not be emitting events.
 **Check:**
 ```bash
 # Test pipeline directly
-audioscribe-cli --config config/audioscribe.toml run-pipeline --duration 30
+audioscribe-cli --config config/audioscribe.toml test-pipeline --duration 30
 ```
 
 If CLI works but GUI doesn't, report as bug.
@@ -561,7 +639,7 @@ AudioScribe consuming too many resources.
 ### Enable Verbose Logging
 
 ```bash
-audioscribe-cli --verbose --config config/audioscribe.toml run-pipeline --duration 30
+audioscribe-cli --verbose --config config/audioscribe.toml test-pipeline --duration 30
 ```
 
 ### Check Process Status
@@ -583,13 +661,13 @@ top -pid $(pgrep -f "audioscribe-gui")
 
 ```bash
 # Test audio only
-audioscribe-cli --config config/audioscribe.toml probe-audiotee --duration 10
+audioscribe-cli --config config/audioscribe.toml test-audio-capture --duration 10
 
 # Test transcription only
-audioscribe-cli --config config/audioscribe.toml transcribe-live --duration 30
+audioscribe-cli --config config/audioscribe.toml test-transcription --duration 30
 
 # Test full pipeline
-audioscribe-cli --config config/audioscribe.toml run-pipeline --duration 30
+audioscribe-cli --config config/audioscribe.toml test-pipeline --duration 30
 ```
 
 ### Check Logs
@@ -632,7 +710,7 @@ Before reporting issues, collect:
 
 ### Report Issues
 
-Open issue at: https://github.com/yourusername/AudioScribe/issues
+Open issue at: https://github.com/alanbanks229/AudioScribe/issues
 
 Include:
 - System info
@@ -688,8 +766,8 @@ Include:
    ```
 
 2. Check system requirements:
-   - macOS 15.0+
-   - Python 3.10+
+   - macOS 15.0 or later
+   - Python 3.11+
    - Xcode Command Line Tools
    - ~2GB free disk space
 

@@ -263,24 +263,27 @@ class DiarizationEvent:
 
 **Commands:**
 
-**probe-audiotee:**
-- Tests audio capture
-- Reports sample rate and audio stats
+**test-audio-capture:**
+- Tests audio capture via AudioTee
+- Reports sample rate and audio statistics
 - Duration: configurable (default 10s)
+- Validates: macOS permissions, AudioTee binary, audio device access
 
-**transcribe-live:**
-- Tests transcription pipeline
+**test-transcription:**
+- Tests transcription pipeline (capture + STT)
 - Outputs JSON transcript segments
 - Duration: configurable (default 30s)
+- Validates: Audio capture, whisper.cpp binary, model file
 
-**run-pipeline:**
-- Tests complete pipeline
-- Outputs JSON diarization events
+**test-pipeline:**
+- Tests complete pipeline (capture + STT + diarization)
+- Outputs JSON diarization events with speaker IDs
 - Duration: configurable (default 30s)
+- Validates: Full system integration
 
 **Usage:**
 ```bash
-python audioscribe/cli.py --config config.toml <command> --duration <seconds>
+audioscribe-cli --config config.toml <command> --duration <seconds>
 ```
 
 ### GUI Application
@@ -581,9 +584,9 @@ pytest tests/
 ### Integration Tests
 
 **CLI checkpoints:**
-- probe-audiotee (audio capture)
-- transcribe-live (STT pipeline)
-- run-pipeline (full pipeline)
+- test-audio-capture (audio capture)
+- test-transcription (STT pipeline)
+- test-pipeline (full pipeline)
 
 **Run:**
 ```bash

@@ -372,16 +372,16 @@ Paths in the configuration are absolute. Common locations:
 
 **Setup script locations:**
 ```toml
-audiotee_bin = "/Users/yourusername/Documents/AudioScribe/external/audiotee/.build/arm64-apple-macosx/release/audiotee"
-whisper_bin = "/Users/yourusername/Documents/AudioScribe/external/whisper.cpp/build/bin/whisper-cli"
-model_path = "/Users/yourusername/Documents/AudioScribe/external/whisper.cpp/models/ggml-small.en.bin"
+audiotee_bin = "/Users/yourname/Documents/AudioScribe/external/audiotee/.build/arm64-apple-macosx/release/audiotee"
+whisper_bin = "/Users/yourname/Documents/AudioScribe/external/whisper.cpp/build/bin/whisper-cli"
+model_path = "/Users/yourname/Documents/AudioScribe/external/whisper.cpp/models/ggml-small.en.bin"
 ```
 
 **Manual installation locations:**
 ```toml
 audiotee_bin = "/usr/local/bin/audiotee"
 whisper_bin = "/opt/homebrew/bin/whisper-cli"
-model_path = "/Users/yourusername/.whisper/models/ggml-small.en.bin"
+model_path = "/Users/yourname/.whisper/models/ggml-small.en.bin"
 ```
 
 ## Testing Configuration Changes
@@ -390,13 +390,13 @@ After modifying configuration, test with CLI:
 
 ```bash
 # Test audio capture
-audioscribe-cli --config config/audioscribe.toml probe-audiotee --duration 10
+audioscribe-cli --config config/audioscribe.toml test-audio-capture --duration 10
 
 # Test transcription
-audioscribe-cli --config config/audioscribe.toml transcribe-live --duration 30
+audioscribe-cli --config config/audioscribe.toml test-transcription --duration 30
 
 # Test full pipeline
-audioscribe-cli --config config/audioscribe.toml run-pipeline --duration 30
+audioscribe-cli --config config/audioscribe.toml test-pipeline --duration 30
 ```
 
 ## Configuration Validation
@@ -433,7 +433,7 @@ audioscribe-cli \
   --language es \
   --segment-seconds 10.0 \
   --threads 8 \
-  run-pipeline --duration 60
+  test-pipeline --duration 60
 ```
 
 See `audioscribe-cli --help` for all options.

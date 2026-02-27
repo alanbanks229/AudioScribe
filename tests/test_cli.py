@@ -19,37 +19,37 @@ def test_cli_help_option():
 
 
 def test_cli_probe_command():
-    """Test that probe-audiotee subcommand is recognized."""
+    """Test that test-audio-capture subcommand is recognized."""
     parser = build_parser()
-    args = parser.parse_args(["probe-audiotee", "--duration", "5"])
+    args = parser.parse_args(["test-audio-capture", "--duration", "5"])
     assert args.duration == 5.0
 
 
 def test_cli_transcribe_command():
-    """Test that transcribe-live subcommand is recognized."""
+    """Test that test-transcription subcommand is recognized."""
     parser = build_parser()
-    args = parser.parse_args(["transcribe-live", "--duration", "10"])
+    args = parser.parse_args(["test-transcription", "--duration", "10"])
     assert args.duration == 10.0
 
 
 def test_cli_pipeline_command():
-    """Test that run-pipeline subcommand is recognized."""
+    """Test that test-pipeline subcommand is recognized."""
     parser = build_parser()
-    args = parser.parse_args(["run-pipeline", "--duration", "30"])
+    args = parser.parse_args(["test-pipeline", "--duration", "30"])
     assert args.duration == 30.0
 
 
 def test_cli_config_flag():
     """Test that --config flag is parsed correctly."""
     parser = build_parser()
-    args = parser.parse_args(["--config", "/path/to/config.toml", "probe-audiotee"])
+    args = parser.parse_args(["--config", "/path/to/config.toml", "test-audio-capture"])
     assert args.config == "/path/to/config.toml"
 
 
 def test_cli_verbose_flag():
     """Test that --verbose flag is parsed correctly."""
     parser = build_parser()
-    args = parser.parse_args(["--verbose", "probe-audiotee"])
+    args = parser.parse_args(["--verbose", "test-audio-capture"])
     assert args.verbose is True
 
 

@@ -42,22 +42,22 @@ if [ ! -f "$CONFIG_FILE" ]; then
 fi
 echo "  ✓ Configuration file exists"
 
-# Test AudioTee
+# Test audio capture
 echo ""
-echo "3. Testing AudioTee (10 seconds)..."
-audioscribe-cli --config "$CONFIG_FILE" probe-audiotee --duration 10
-echo "  ✓ AudioTee working"
+echo "3. Testing audio capture (AudioTee component)..."
+audioscribe-cli --config "$CONFIG_FILE" test-audio-capture --duration 10
+echo "  ✓ Audio capture working"
 
 # Test transcription
 echo ""
-echo "4. Testing transcription (30 seconds)..."
-audioscribe-cli --config "$CONFIG_FILE" transcribe-live --duration 30
+echo "4. Testing transcription (whisper.cpp engine)..."
+audioscribe-cli --config "$CONFIG_FILE" test-transcription --duration 30
 echo "  ✓ Transcription working"
 
 # Test full pipeline
 echo ""
-echo "5. Testing full pipeline (30 seconds)..."
-audioscribe-cli --config "$CONFIG_FILE" run-pipeline --duration 30
+echo "5. Testing full pipeline (complete system)..."
+audioscribe-cli --config "$CONFIG_FILE" test-pipeline --duration 30
 echo "  ✓ Pipeline working"
 
 echo ""
