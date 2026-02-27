@@ -1,0 +1,63 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual Environment
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Environment Variables
+.env
+.env.local
+
+# Local configuration (machine-specific)
+config/audioscribe.toml
+
+# Model Cache (optional - uncomment if you want to exclude cached models)
+# .cache/
+# models/
+
+# Logs
+*.log
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Temporary files
+*.tmp
+*.bak
+tmp/
+temp/
+
+# External dependencies (built locally)
+external/
+
+# Type checking
+.mypy_cache/
+
+# Old project structure (if present)
+utterr_macos/

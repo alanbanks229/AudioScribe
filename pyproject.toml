@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "audioscribe"
+version = "1.0.0"
+description = "Real-time speaker diarization and transcription for macOS"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.11"
+authors = [
+    {name = "AudioScribe Contributors"}
+]
+keywords = ["transcription", "diarization", "speech-to-text", "whisper", "macos"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
+
+dependencies = [
+    "numpy>=1.24",
+    "PyQt6>=6.5",
+]
+
+[project.optional-dependencies]
+mlx = ["mlx>=0.0.5"]  # Apple Silicon only
+dev = [
+    "pytest>=7.0",
+    "pytest-cov",
+    "black",
+    "flake8",
+]
+
+[project.scripts]
+audioscribe-cli = "audioscribe.cli:main"
+audioscribe-gui = "audioscribe.gui:main"
+
+[project.urls]
+Homepage = "https://github.com/alanbanks229/AudioScribe"
+Documentation = "https://github.com/alanbanks229/AudioScribe/tree/main/docs"
+Repository = "https://github.com/alanbanks229/AudioScribe"
+Issues = "https://github.com/alanbanks229/AudioScribe/issues"
+
+[tool.setuptools.packages.find]
+include = ["audioscribe*"]
+exclude = ["tests*", "docs*", "scripts*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-v --tb=short"
+
+[tool.black]
+line-length = 120
+target-version = ["py311", "py312"]
+include = '\.pyi?$'
